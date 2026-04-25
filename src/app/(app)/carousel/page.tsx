@@ -1,11 +1,7 @@
-import { PhasePlaceholder } from "@/components/studio/PhasePlaceholder";
+import { listBrands } from "@/lib/brands";
+import { CarouselBuilder } from "@/components/studio/CarouselBuilder";
 
-export default function CarouselPage() {
-  return (
-    <PhasePlaceholder
-      title="Carousel"
-      description="3 to 10 slides, brand-aligned, with caption."
-      phase="Phase 6"
-    />
-  );
+export default async function CarouselPage() {
+  const brands = await listBrands("active");
+  return <CarouselBuilder brands={brands} />;
 }
