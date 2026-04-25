@@ -70,10 +70,6 @@ export default async function BrandsPage() {
         </div>
       )}
 
-      <div className="rounded-md border bg-muted/40 p-4 text-xs text-muted-foreground">
-        Brand creation, editing, archive, and Drive connection ship in Phase 4. The four seeded
-        brands above are live data and read by every other track.
-      </div>
     </div>
   );
 }
