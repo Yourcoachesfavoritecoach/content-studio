@@ -1,11 +1,7 @@
-import { PhasePlaceholder } from "@/components/studio/PhasePlaceholder";
+import { listBrands } from "@/lib/brands";
+import { StaticPostBuilder } from "@/components/studio/StaticPostBuilder";
 
-export default function StaticPostPage() {
-  return (
-    <PhasePlaceholder
-      title="Static Post"
-      description="Single image, on-brand, ready to post."
-      phase="Phase 3"
-    />
-  );
+export default async function StaticPostPage() {
+  const brands = await listBrands("active");
+  return <StaticPostBuilder brands={brands} />;
 }

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Content Studio — The Coaching Dept.",
+  title: "Content Studio | The Coaching Dept.",
   description: "On-brand Instagram, Facebook, and LinkedIn content without a designer.",
 };
 

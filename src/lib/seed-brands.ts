@@ -154,7 +154,7 @@ GLP-1 medications work because they slow gastric emptying and increase satiety. 
       "I hope this finds you well",
     ],
     defaultHashtags: ["#MaxLifeMD", "#GLP1", "#Peptides", "#Telehealth", "#Longevity"],
-    defaultCTA: "Book a free consult — link in bio.",
+    defaultCTA: "Book a free consult. Link in bio.",
     audienceDescription:
       "Adults 35-65 interested in metabolic health, weight loss, and longevity.",
     // TODO: confirm

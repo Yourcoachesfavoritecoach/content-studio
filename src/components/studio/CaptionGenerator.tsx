@@ -165,7 +165,7 @@ export function CaptionGenerator({ brands }: Props) {
             id="topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            placeholder="One sentence on the topic — e.g. 'Why most gym owners stay broke despite hitting their revenue goals.'"
+            placeholder="One sentence on the topic. e.g. 'Why most gym owners stay broke despite hitting their revenue goals.'"
             className="min-h-[80px]"
           />
         </div>
@@ -176,7 +176,7 @@ export function CaptionGenerator({ brands }: Props) {
             id="context"
             value={context}
             onChange={(e) => setContext(e.target.value)}
-            placeholder="Anything else the writer should know — angle, specific numbers, a real situation."
+            placeholder="Anything else the writer should know. Angle, specific numbers, a real situation."
             className="min-h-[60px]"
           />
         </div>
