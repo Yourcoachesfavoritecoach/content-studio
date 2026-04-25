@@ -1,11 +1,7 @@
-import { PhasePlaceholder } from "@/components/studio/PhasePlaceholder";
+import { listBrands } from "@/lib/brands";
+import { VideoKitBuilder } from "@/components/studio/VideoKitBuilder";
 
-export default function VideoKitPage() {
-  return (
-    <PhasePlaceholder
-      title="Video Kit"
-      description="Script, title card, end card, on-screen text plan. Drop into CapCut."
-      phase="Phase 7"
-    />
-  );
+export default async function VideoKitPage() {
+  const brands = await listBrands("active");
+  return <VideoKitBuilder brands={brands} />;
 }

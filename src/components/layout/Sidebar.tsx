@@ -56,7 +56,7 @@ export function Sidebar() {
         })}
       </nav>
       <div className="border-t px-5 py-3">
-        <p className="text-xs text-muted-foreground">Phase 4 build</p>
+        <p className="text-xs text-muted-foreground">Phase 5 build</p>
       </div>
     </aside>
   );
