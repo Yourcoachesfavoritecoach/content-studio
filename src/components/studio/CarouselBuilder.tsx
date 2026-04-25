@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +19,7 @@ import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
 import { Download, Loader2, Plus, RefreshCw } from "lucide-react";
 import type { Brand } from "@/types";
 import { SLIDE_TYPES, type SlideInput, type SlideType } from "@/lib/render/carousel-types";
+import { takeSeed } from "@/lib/seed";
 
 type Props = {
   brands: Brand[];
@@ -57,7 +59,14 @@ function emptySlide(type: SlideType): SlideInput {
   }
 }
 
+type Seed = {
+  kind: "carousel";
+  brandId: string;
+  output: { slides: SlideInput[]; caption: string };
+};
+
 export function CarouselBuilder({ brands }: Props) {
+  const searchParams = useSearchParams();
   const [brand, setBrand] = useState<Brand | undefined>(undefined);
   const [slides, setSlides] = useState<SlideInput[]>(STARTER_SLIDES);
   const [caption, setCaption] = useState("");
@@ -69,6 +78,20 @@ export function CarouselBuilder({ brands }: Props) {
   useEffect(() => {
     setRendered(undefined);
   }, [brand?.id]);
+
+  useEffect(() => {
+    const seedId = searchParams.get("seed");
+    if (!seedId) return;
+    const seed = takeSeed<Seed>(seedId);
+    if (!seed || seed.kind !== "carousel") return;
+    const match = brands.find((b) => b.id === seed.brandId);
+    if (match) setBrand(match);
+    if (seed.output?.slides && seed.output.slides.length > 0) {
+      setSlides(seed.output.slides);
+    }
+    if (seed.output?.caption) setCaption(seed.output.caption);
+    toast.success("Seeded from Start.");
+  }, [brands, searchParams]);
 
   const validSlides = slides.filter((s) => s.headline.trim().length > 0);
   const canRender = !!brand && validSlides.length >= 1 && !rendering;

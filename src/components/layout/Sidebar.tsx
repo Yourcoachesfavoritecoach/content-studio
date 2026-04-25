@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  Sparkles,
   Image as ImageIcon,
   Layers,
   Video,
@@ -15,6 +16,7 @@ import {
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/start", label: "Start", icon: Sparkles },
   { href: "/static", label: "Static Post", icon: ImageIcon },
   { href: "/carousel", label: "Carousel", icon: Layers },
   { href: "/video", label: "Video Kit", icon: Video },
@@ -56,7 +58,7 @@ export function Sidebar() {
         })}
       </nav>
       <div className="border-t px-5 py-3">
-        <p className="text-xs text-muted-foreground">Phase 6 build</p>
+        <p className="text-xs text-muted-foreground">Phase 7 build</p>
       </div>
     </aside>
   );

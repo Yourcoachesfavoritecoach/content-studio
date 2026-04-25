@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -13,6 +14,7 @@ import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
 import { Download, Loader2, Image as ImageIcon, RefreshCw } from "lucide-react";
 import type { Brand } from "@/types";
 import type { TemplateId } from "@/lib/render/templates";
+import { takeSeed } from "@/lib/seed";
 
 type Props = {
   brands: Brand[];
@@ -40,7 +42,24 @@ const INITIAL: FormState = {
   caption: "",
 };
 
+type Seed = {
+  kind: "static";
+  brandId: string;
+  output: {
+    template: TemplateId;
+    headline: string;
+    subhead?: string;
+    stat?: string;
+    statLabel?: string;
+    steps?: string[];
+    attribution?: string;
+    caption?: string;
+    photoDataUrl?: string;
+  };
+};
+
 export function StaticPostBuilder({ brands }: Props) {
+  const searchParams = useSearchParams();
   const [brand, setBrand] = useState<Brand | undefined>(undefined);
   const [form, setForm] = useState<FormState>(INITIAL);
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
@@ -56,6 +75,28 @@ export function StaticPostBuilder({ brands }: Props) {
       if (pngUrl) URL.revokeObjectURL(pngUrl);
     };
   }, [pngUrl]);
+
+  useEffect(() => {
+    const seedId = searchParams.get("seed");
+    if (!seedId) return;
+    const seed = takeSeed<Seed>(seedId);
+    if (!seed || seed.kind !== "static") return;
+    const match = brands.find((b) => b.id === seed.brandId);
+    if (match) setBrand(match);
+    const o = seed.output;
+    setForm({
+      template: o.template,
+      headline: o.headline ?? "",
+      subhead: o.subhead ?? "",
+      stat: o.stat ?? "",
+      statLabel: o.statLabel ?? "",
+      steps: o.steps && o.steps.length > 0 ? o.steps : ["", "", ""],
+      attribution: o.attribution ?? "",
+      caption: o.caption ?? "",
+    });
+    if (o.photoDataUrl) setPhotoDataUrl(o.photoDataUrl);
+    toast.success("Seeded from Start.");
+  }, [brands, searchParams]);
 
   const canRender = !!brand && form.headline.trim().length > 0 && !rendering;
   const canExport = !!pngBlob && !exporting;

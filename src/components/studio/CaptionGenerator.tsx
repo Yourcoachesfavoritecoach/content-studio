@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -10,6 +11,7 @@ import { BrandPicker } from "@/components/studio/BrandPicker";
 import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
 import { Copy, Loader2 } from "lucide-react";
 import type { Brand } from "@/types";
+import { takeSeed } from "@/lib/seed";
 
 type Variation = {
   text: string;
@@ -54,7 +56,16 @@ type Props = {
   brands: Brand[];
 };
 
+type Seed = {
+  kind: "caption";
+  brandId: string;
+  seed: { postType: string; goal: string; topic: string; context?: string };
+  output: Captions;
+  topic: string;
+};
+
 export function CaptionGenerator({ brands }: Props) {
+  const searchParams = useSearchParams();
   const [brand, setBrand] = useState<Brand | undefined>(undefined);
   const [postType, setPostType] = useState<(typeof POST_TYPES)[number]["value"]>("static");
   const [goal, setGoal] = useState<(typeof GOALS)[number]["value"]>("engagement");
@@ -62,6 +73,25 @@ export function CaptionGenerator({ brands }: Props) {
   const [context, setContext] = useState("");
   const [loading, setLoading] = useState(false);
   const [captions, setCaptions] = useState<Captions | null>(null);
+
+  useEffect(() => {
+    const seedId = searchParams.get("seed");
+    if (!seedId) return;
+    const seed = takeSeed<Seed>(seedId);
+    if (!seed || seed.kind !== "caption") return;
+    const match = brands.find((b) => b.id === seed.brandId);
+    if (match) setBrand(match);
+    if (seed.seed.postType && POST_TYPES.some((t) => t.value === seed.seed.postType)) {
+      setPostType(seed.seed.postType as (typeof POST_TYPES)[number]["value"]);
+    }
+    if (seed.seed.goal && GOALS.some((g) => g.value === seed.seed.goal)) {
+      setGoal(seed.seed.goal as (typeof GOALS)[number]["value"]);
+    }
+    setTopic(seed.seed.topic ?? seed.topic ?? "");
+    if (seed.seed.context) setContext(seed.seed.context);
+    if (seed.output) setCaptions(seed.output);
+    toast.success("Seeded from Start.");
+  }, [brands, searchParams]);
 
   const canSubmit = !!brand && topic.trim().length > 0 && !loading;
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { BrandPicker } from "@/components/studio/BrandPicker";
 import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
 import { Copy, Download, Loader2, Sparkles, Video, Type } from "lucide-react";
 import type { Brand } from "@/types";
+import { takeSeed } from "@/lib/seed";
 
 type Mode = "overlay" | "scripted";
 type Length = "short" | "medium" | "long";
@@ -57,7 +59,15 @@ type Props = {
   brands: Brand[];
 };
 
+type Seed = {
+  kind: "video";
+  brandId: string;
+  seed: { mode: Mode; length: Length; topic: string; context?: string };
+  output: OverlayOutput | ScriptedOutput;
+};
+
 export function VideoKitBuilder({ brands }: Props) {
+  const searchParams = useSearchParams();
   const [brand, setBrand] = useState<Brand | undefined>(undefined);
   const [mode, setMode] = useState<Mode>("overlay");
   const [length, setLength] = useState<Length>("medium");
@@ -66,6 +76,28 @@ export function VideoKitBuilder({ brands }: Props) {
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [result, setResult] = useState<GenerateResponse | null>(null);
+
+  useEffect(() => {
+    const seedId = searchParams.get("seed");
+    if (!seedId) return;
+    const seed = takeSeed<Seed>(seedId);
+    if (!seed || seed.kind !== "video") return;
+    const match = brands.find((b) => b.id === seed.brandId);
+    if (match) setBrand(match);
+    setMode(seed.seed.mode);
+    setLength(seed.seed.length);
+    setTopic(seed.seed.topic ?? "");
+    if (seed.seed.context) setContext(seed.seed.context);
+    if (match) {
+      setResult({
+        brand: { id: match.id, name: match.name },
+        mode: seed.seed.mode,
+        length: seed.seed.length,
+        output: seed.output,
+      } as GenerateResponse);
+    }
+    toast.success("Seeded from Start.");
+  }, [brands, searchParams]);
 
   const canSubmit = !!brand && topic.trim().length > 0 && !loading;
   const canExport = !!result && !exporting;
