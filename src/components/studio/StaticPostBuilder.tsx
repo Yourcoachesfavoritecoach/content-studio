@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { BrandPicker } from "@/components/studio/BrandPicker";
 import { TemplatePicker } from "@/components/studio/TemplatePicker";
+import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
 import { Download, Loader2, Image as ImageIcon, RefreshCw } from "lucide-react";
 import type { Brand } from "@/types";
 import type { TemplateId } from "@/lib/render/templates";
@@ -385,7 +386,7 @@ export function StaticPostBuilder({ brands }: Props) {
             />
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <div className="flex flex-wrap gap-2 pt-2">
             <Button onClick={handleRender} disabled={!canRender}>
               {rendering ? (
                 <>
@@ -412,6 +413,24 @@ export function StaticPostBuilder({ brands }: Props) {
                 </>
               )}
             </Button>
+            <SaveToLibraryButton
+              kind="static"
+              brandId={brand?.id}
+              title={form.headline.trim().slice(0, 80) || "Static post"}
+              topic={form.headline.trim() || undefined}
+              disabled={!brand || !form.headline.trim()}
+              payload={{
+                template: form.template,
+                headline: form.headline.trim(),
+                subhead: form.subhead.trim() || undefined,
+                stat: form.stat.trim() || undefined,
+                statLabel: form.statLabel.trim() || undefined,
+                steps: form.steps.map((s) => s.trim()).filter(Boolean),
+                attribution: form.attribution.trim() || undefined,
+                caption: form.caption.trim() || undefined,
+                photoDataUrl: photoDataUrl,
+              }}
+            />
           </div>
         </section>
 

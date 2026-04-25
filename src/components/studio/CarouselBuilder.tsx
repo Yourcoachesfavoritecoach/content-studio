@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { BrandPicker } from "@/components/studio/BrandPicker";
 import { SlideEditor } from "@/components/studio/SlideEditor";
+import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
 import { Download, Loader2, Plus, RefreshCw } from "lucide-react";
 import type { Brand } from "@/types";
 import { SLIDE_TYPES, type SlideInput, type SlideType } from "@/lib/render/carousel-types";
@@ -282,7 +283,7 @@ export function CarouselBuilder({ brands }: Props) {
             />
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <div className="flex flex-wrap gap-2 pt-2">
             <Button onClick={handleRender} disabled={!canRender}>
               {rendering ? (
                 <>
@@ -309,6 +310,27 @@ export function CarouselBuilder({ brands }: Props) {
                 </>
               )}
             </Button>
+            <SaveToLibraryButton
+              kind="carousel"
+              brandId={brand?.id}
+              title={validSlides[0]?.headline.trim().slice(0, 80) || "Carousel"}
+              topic={validSlides[0]?.headline.trim() || undefined}
+              disabled={!brand || validSlides.length === 0}
+              payload={{
+                slides: slides
+                  .filter((s) => s.headline.trim().length > 0)
+                  .map((s) => ({
+                    type: s.type,
+                    headline: s.headline.trim(),
+                    subhead: s.subhead?.trim() || undefined,
+                    body: s.body?.trim() || undefined,
+                    items: s.items?.map((it) => it.trim()).filter(Boolean),
+                    attribution: s.attribution?.trim() || undefined,
+                    cta: s.cta?.trim() || undefined,
+                  })),
+                caption: caption.trim() || undefined,
+              }}
+            />
           </div>
         </section>
 

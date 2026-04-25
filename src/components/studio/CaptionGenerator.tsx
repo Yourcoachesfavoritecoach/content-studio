@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { BrandPicker } from "@/components/studio/BrandPicker";
+import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
 import { Copy, Loader2 } from "lucide-react";
 import type { Brand } from "@/types";
 
@@ -197,9 +198,25 @@ export function CaptionGenerator({ brands }: Props) {
 
       {captions && (
         <section className="space-y-4">
-          <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
-            Variations
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+              Variations
+            </h2>
+            <SaveToLibraryButton
+              kind="caption"
+              brandId={brand?.id}
+              title={topic.trim().slice(0, 80) || "Captions"}
+              topic={topic.trim() || undefined}
+              payload={{
+                postType,
+                goal,
+                topic: topic.trim(),
+                context: context.trim() || undefined,
+                captions,
+              }}
+              size="sm"
+            />
+          </div>
           <div className="grid gap-4 lg:grid-cols-3">
             {(Object.keys(captions) as Array<keyof Captions>).map((key) => {
               const v = captions[key];

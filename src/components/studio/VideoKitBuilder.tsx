@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandPicker } from "@/components/studio/BrandPicker";
+import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
 import { Copy, Download, Loader2, Sparkles, Video, Type } from "lucide-react";
 import type { Brand } from "@/types";
 
@@ -315,7 +316,7 @@ export function VideoKitBuilder({ brands }: Props) {
             />
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <div className="flex flex-wrap gap-2 pt-2">
             <Button onClick={handleGenerate} disabled={!canSubmit}>
               {loading ? (
                 <>
@@ -342,6 +343,24 @@ export function VideoKitBuilder({ brands }: Props) {
                 </>
               )}
             </Button>
+            <SaveToLibraryButton
+              kind="video"
+              brandId={brand?.id}
+              title={topic.trim().slice(0, 80) || "Video kit"}
+              topic={topic.trim() || undefined}
+              disabled={!brand || !result}
+              payload={
+                result
+                  ? {
+                      mode: result.mode,
+                      length: result.length,
+                      topic: topic.trim(),
+                      context: context.trim() || undefined,
+                      output: result.output,
+                    }
+                  : null
+              }
+            />
           </div>
         </section>
 
