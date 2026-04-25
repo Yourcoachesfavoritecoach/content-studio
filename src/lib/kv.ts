@@ -2,14 +2,13 @@
  * KV storage abstraction.
  *
  * Adapters:
- *   - "memory" (default in dev)        — process-local Map. Resets on server restart.
- *   - "redis"                          — ioredis client. Used in prod (DigitalOcean Managed Redis or Upstash).
+ *   - "memory" (default in dev) — process-local Map. Resets on server restart.
+ *   - "redis"                   — ioredis. REDIS_URL controls the connection (default redis://localhost:6379).
  *
  * Select via env var KV_DRIVER. Defaults to "memory".
- *
- * Surface mirrors the small subset of Vercel KV / Upstash we actually need so we can swap providers later
- * without touching call sites.
  */
+
+import type { Redis } from "ioredis";
 
 export interface KVStore {
   get<T = unknown>(key: string): Promise<T | null>;
@@ -73,14 +72,62 @@ declare global {
   var __studio_kv: KVStore | undefined;
 }
 
+class RedisKV implements KVStore {
+  constructor(private client: Redis) {}
+
+  async get<T = unknown>(key: string): Promise<T | null> {
+    const raw = await this.client.get(key);
+    if (raw === null) return null;
+    return JSON.parse(raw) as T;
+  }
+
+  async set<T = unknown>(key: string, value: T): Promise<void> {
+    await this.client.set(key, JSON.stringify(value));
+  }
+
+  async del(key: string): Promise<void> {
+    await this.client.del(key);
+  }
+
+  async exists(key: string): Promise<boolean> {
+    return (await this.client.exists(key)) > 0;
+  }
+
+  async sadd(key: string, ...members: string[]): Promise<void> {
+    if (members.length === 0) return;
+    await this.client.sadd(key, ...members);
+  }
+
+  async srem(key: string, ...members: string[]): Promise<void> {
+    if (members.length === 0) return;
+    await this.client.srem(key, ...members);
+  }
+
+  async smembers(key: string): Promise<string[]> {
+    return this.client.smembers(key);
+  }
+
+  async sismember(key: string, member: string): Promise<boolean> {
+    return (await this.client.sismember(key, member)) === 1;
+  }
+}
+
 function buildKV(): KVStore {
   const driver = process.env.KV_DRIVER ?? "memory";
 
   if (driver === "redis") {
-    // Lazy import keeps ioredis out of the dev bundle until prod opts in.
-    throw new Error(
-      "Redis driver not yet wired up. Install ioredis and implement RedisKV in lib/kv.ts before deploy.",
-    );
+    // Lazy require keeps ioredis out of the bundle until prod opts in.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const IORedis = require("ioredis").default as typeof import("ioredis").default;
+    const url = process.env.REDIS_URL ?? "redis://localhost:6379";
+    const client = new IORedis(url, {
+      maxRetriesPerRequest: 3,
+      lazyConnect: false,
+    });
+    client.on("error", (err) => {
+      console.error("[kv] redis error:", err.message);
+    });
+    return new RedisKV(client);
   }
 
   return new MemoryKV();

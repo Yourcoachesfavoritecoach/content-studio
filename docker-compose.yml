@@ -1,0 +1,25 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - redis
+    environment:
+      NODE_ENV: production
+      KV_DRIVER: redis
+      REDIS_URL: redis://redis:6379
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      STUDIO_USER: ${STUDIO_USER:-heather}
+      STUDIO_PASSWORD: ${STUDIO_PASSWORD}
+    ports:
+      - "3000:3000"
+
+volumes:
+  redis-data:
