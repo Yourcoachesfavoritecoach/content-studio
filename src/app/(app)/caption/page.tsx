@@ -1,11 +1,7 @@
-import { PhasePlaceholder } from "@/components/studio/PhasePlaceholder";
+import { listBrands } from "@/lib/brands";
+import { CaptionGenerator } from "@/components/studio/CaptionGenerator";
 
-export default function CaptionPage() {
-  return (
-    <PhasePlaceholder
-      title="Caption Generator"
-      description="Three caption variations on any topic, in your brand voice."
-      phase="Phase 2"
-    />
-  );
+export default async function CaptionPage() {
+  const brands = await listBrands("active");
+  return <CaptionGenerator brands={brands} />;
 }

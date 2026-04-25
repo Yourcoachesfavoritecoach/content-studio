@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,14 +17,20 @@ type Props = {
 export function BrandPicker({ brands, onSelect, selectedId: controlledId }: Props) {
   const [internalId, setInternalId] = useState<string | undefined>(undefined);
   const selectedId = controlledId ?? internalId;
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
-    if (controlledId) return;
-    const last = typeof window !== "undefined" ? localStorage.getItem(LAST_USED_KEY) : null;
-    if (last && brands.some((b) => b.id === last)) {
-      setInternalId(last);
+    if (controlledId || hydratedRef.current) return;
+    if (typeof window === "undefined") return;
+    const last = localStorage.getItem(LAST_USED_KEY);
+    if (!last) return;
+    const match = brands.find((b) => b.id === last);
+    if (match) {
+      hydratedRef.current = true;
+      setInternalId(match.id);
+      onSelect?.(match);
     }
-  }, [brands, controlledId]);
+  }, [brands, controlledId, onSelect]);
 
   const handleSelect = (brand: Brand) => {
     if (typeof window !== "undefined") {
