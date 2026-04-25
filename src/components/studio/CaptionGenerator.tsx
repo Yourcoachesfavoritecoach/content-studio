@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { BrandPicker } from "@/components/studio/BrandPicker";
 import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
+import { PostStrength } from "@/components/studio/PostStrength";
 import { Copy, Loader2 } from "lucide-react";
 import type { Brand } from "@/types";
 import { takeSeed } from "@/lib/seed";
@@ -292,6 +293,7 @@ export function CaptionGenerator({ brands }: Props) {
               );
             })}
           </div>
+          <PostStrength brandId={brand?.id} kind="caption" content={captions} />
         </section>
       )}
     </div>

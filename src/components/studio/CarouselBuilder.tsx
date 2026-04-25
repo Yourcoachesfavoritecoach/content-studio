@@ -16,6 +16,7 @@ import {
 import { BrandPicker } from "@/components/studio/BrandPicker";
 import { SlideEditor } from "@/components/studio/SlideEditor";
 import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
+import { PostStrength } from "@/components/studio/PostStrength";
 import { Download, Loader2, Plus, RefreshCw } from "lucide-react";
 import type { Brand } from "@/types";
 import { SLIDE_TYPES, type SlideInput, type SlideType } from "@/lib/render/carousel-types";
@@ -395,6 +396,32 @@ export function CarouselBuilder({ brands }: Props) {
           </Card>
         </section>
       </div>
+
+      {brand && validSlides.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+            Strength check
+          </h2>
+          <PostStrength
+            brandId={brand.id}
+            kind="carousel"
+            content={{
+              slides: slides
+                .filter((s) => s.headline.trim().length > 0)
+                .map((s) => ({
+                  type: s.type,
+                  headline: s.headline.trim(),
+                  subhead: s.subhead?.trim() || undefined,
+                  body: s.body?.trim() || undefined,
+                  items: s.items?.map((it) => it.trim()).filter(Boolean),
+                  attribution: s.attribution?.trim() || undefined,
+                  cta: s.cta?.trim() || undefined,
+                })),
+              caption: caption.trim() || undefined,
+            }}
+          />
+        </section>
+      )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandPicker } from "@/components/studio/BrandPicker";
 import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
+import { PostStrength } from "@/components/studio/PostStrength";
 import { Copy, Download, Loader2, Sparkles, Video, Type } from "lucide-react";
 import type { Brand } from "@/types";
 import { takeSeed } from "@/lib/seed";
@@ -566,6 +567,15 @@ export function VideoKitBuilder({ brands }: Props) {
           )}
         </section>
       </div>
+
+      {brand && result && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+            Strength check
+          </h2>
+          <PostStrength brandId={brand.id} kind="video" content={result.output} />
+        </section>
+      )}
     </div>
   );
 }

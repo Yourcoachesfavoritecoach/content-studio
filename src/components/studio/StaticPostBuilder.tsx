@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { BrandPicker } from "@/components/studio/BrandPicker";
 import { TemplatePicker } from "@/components/studio/TemplatePicker";
 import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
+import { PostStrength } from "@/components/studio/PostStrength";
 import { Download, Loader2, Image as ImageIcon, RefreshCw } from "lucide-react";
 import type { Brand } from "@/types";
 import type { TemplateId } from "@/lib/render/templates";
@@ -496,6 +497,28 @@ export function StaticPostBuilder({ brands }: Props) {
           </Card>
         </section>
       </div>
+
+      {brand && form.headline.trim().length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+            Strength check
+          </h2>
+          <PostStrength
+            brandId={brand.id}
+            kind="static"
+            content={{
+              template: form.template,
+              headline: form.headline.trim(),
+              subhead: form.subhead.trim() || undefined,
+              stat: form.stat.trim() || undefined,
+              statLabel: form.statLabel.trim() || undefined,
+              steps: form.steps.map((s) => s.trim()).filter(Boolean),
+              attribution: form.attribution.trim() || undefined,
+              caption: form.caption.trim() || undefined,
+            }}
+          />
+        </section>
+      )}
     </div>
   );
 }

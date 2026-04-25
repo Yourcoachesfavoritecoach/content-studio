@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BrandPicker } from "@/components/studio/BrandPicker";
 import { SaveToLibraryButton } from "@/components/studio/SaveToLibraryButton";
+import { PostStrength } from "@/components/studio/PostStrength";
 import { ArrowRight, Copy, Loader2, Sparkles } from "lucide-react";
 import type { Brand } from "@/types";
 import { putSeed } from "@/lib/seed";
@@ -283,6 +284,12 @@ export function StartStudio({ brands }: Props) {
               <ResultBody result={result} />
             </CardContent>
           </Card>
+          <PostStrength
+            brandId={result.brand.id}
+            kind={LIBRARY_KIND[result.format]}
+            content={result.output}
+            auto
+          />
         </section>
       )}
     </div>
